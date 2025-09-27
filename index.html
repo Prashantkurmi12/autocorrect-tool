@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css">
+    <link rel="stylesheet" href="style.css">
+    <title>Autocorrect Chatbot</title>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="title">Autocorrect Chatbot</div>
+        <div class="box" id="chatBox">
+            <!-- Chat messages will be dynamically added here -->
+        </div>
+        
+        <div class="typing-area">
+            <div class="input-field">
+                <input type="text" id="userInput" placeholder="Type your message" required>
+                <button id="sendButton">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sendButton = document.getElementById("sendButton");
+        const userInput = document.getElementById("userInput");
+        const chatBox = document.getElementById("chatBox");
+
+        sendButton.addEventListener("click", async function () {
+            const text = userInput.value;
+            
+            if (text) {
+                // Display user's message
+                chatBox.innerHTML += `<div class="item right"><div class="msg"><p>${text}</p></div></div>`;
+                userInput.value = "";  // Clear the input field
+                
+                // Call the backend API for autocorrection
+                const response = await fetch('http://127.0.0.1:5000/autocorrect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text }),
+                });
+                
+                const data = await response.json();
+                
+                // Display the corrected message from the backend
+                chatBox.innerHTML += `<div class="item"><div class="icon"><i class="fa fa-user"></i></div><div class="msg"><p>${data.corrected_text}</p></div></div>`;
+            }
+        });
+    </script>
+</body>
+</html>
